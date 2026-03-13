@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Items</title>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<body>
+    <h1>Items</h1>
+    <p><a href="{% url 'item-add' %}">Add an item</a></p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div id="selected-items-hidden"></div>
+        <div id="items-table-container">
+            {% include "items/_item_table.html" %}
+        </div>
+        <button type="submit">Delete selected items</button>
+    </form>
+
+    <script>
+        const selectedItemIds = new Set();
+        const hiddenContainer = document.getElementById("selected-items-hidden");
+        const tableContainer = document.getElementById("items-table-container");
+
+        function renderHiddenInputs() {
+            hiddenContainer.innerHTML = "";
+            for (const id of selectedItemIds) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "selected_items";
+                input.value = id;
+                hiddenContainer.appendChild(input);
+            }
+        }
+
+        function syncCheckboxesToSelection() {
+            tableContainer.querySelectorAll(".item-selector").forEach((checkbox) => {
+                checkbox.checked = selectedItemIds.has(checkbox.dataset.itemId);
+            });
+        }
+
+        document.body.addEventListener("change", (event) => {
+            const checkbox = event.target.closest(".item-selector");
+            if (!checkbox) {
+                return;
+            }
+
+            if (checkbox.checked) {
+                selectedItemIds.add(checkbox.dataset.itemId);
+            } else {
+                selectedItemIds.delete(checkbox.dataset.itemId);
+            }
+
+            renderHiddenInputs();
+        });
+
+        document.body.addEventListener("htmx:afterSwap", (event) => {
+            if (event.target.id === "items-table-container") {
+                syncCheckboxesToSelection();
+            }
+        });
+
+        renderHiddenInputs();
+        syncCheckboxesToSelection();
+    </script>
+</body>
+</html>

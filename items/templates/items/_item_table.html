@@ -1,0 +1,52 @@
+{% if page_obj.object_list %}
+    <table>
+        <thead>
+            <tr>
+                <th>Select</th>
+                <th>Date Created</th>
+                <th>Item Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in page_obj.object_list %}
+                <tr>
+                    <td>
+                        <input type="checkbox" class="item-selector" data-item-id="{{ item.id }}">
+                    </td>
+                    <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ item.name }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div>
+        <button
+            type="button"
+            {% if page_obj.has_previous %}
+            hx-get="{% url 'item-list' %}?page={{ page_obj.previous_page_number }}"
+            hx-target="#items-table-container"
+            hx-swap="innerHTML"
+            {% else %}
+            disabled
+            {% endif %}
+        >
+            Previous
+        </button>
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <button
+            type="button"
+            {% if page_obj.has_next %}
+            hx-get="{% url 'item-list' %}?page={{ page_obj.next_page_number }}"
+            hx-target="#items-table-container"
+            hx-swap="innerHTML"
+            {% else %}
+            disabled
+            {% endif %}
+        >
+            Next
+        </button>
+    </div>
+{% else %}
+    <p>No items yet.</p>
+{% endif %}
